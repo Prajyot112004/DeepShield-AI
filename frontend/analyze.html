@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Analyze Face Image — DeepShield AI</title>
+  <meta name="description" content="Upload and run deepfake detection and digital forensics using XceptionNet, ResNet-18, and Grad-CAM.">
+  <link rel="stylesheet" href="/css/variables.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/animations.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+</head>
+<body>
+  <!-- Header Navigation -->
+  <header class="header-nav">
+    <div class="container header-container">
+      <a href="/" class="logo-brand">
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg>
+        </div>
+        <span class="logo-text">DeepShield AI</span>
+      </a>
+      <nav>
+        <ul class="nav-links">
+          <li><a href="/" class="nav-link">Home</a></li>
+          <li><a href="/analyze.html" class="nav-link active">Analyze</a></li>
+          <li><a href="/history.html" class="nav-link">History</a></li>
+          <li><a href="/verify.html" class="nav-link">Verify Integrity</a></li>
+          <li><a href="/about.html" class="nav-link">Methodology</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" style="padding-top: 3rem; padding-bottom: 5rem;">
+    <div style="max-width: 800px; margin: 0 auto;">
+      <div style="text-align: center; margin-bottom: 2.5rem;">
+        <h1 style="font-size: 2.25rem; margin-bottom: 0.75rem;">Deepfake Forensic Scanner</h1>
+        <p>Upload a suspected still face image to evaluate neural manipulation likelihood and metadata artifacts.</p>
+      </div>
+
+      <!-- Upload Glass Card -->
+      <div class="glass-card">
+        <!-- Hidden native file input -->
+        <input type="file" id="file-input" accept="image/jpeg,image/png,image/webp" style="display: none;">
+
+        <!-- Drag & Drop Zone -->
+        <div id="dropzone" class="dropzone">
+          <div class="dropzone-icon">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          </div>
+          <div class="dropzone-title">Drag & Drop Face Portrait Here</div>
+          <div class="dropzone-sub">Supports JPEG, PNG, or WEBP up to 15MB</div>
+          <div style="margin-top: 1.25rem;">
+            <button type="button" class="btn btn-secondary btn-sm">Browse Local Files</button>
+          </div>
+        </div>
+
+        <!-- Selected File Preview Container (Initially Hidden) -->
+        <div id="preview-container" style="display: none;">
+          <div class="preview-card">
+            <img id="preview-img" src="" alt="Selected Preview" class="preview-thumbnail">
+            <div class="preview-details">
+              <div id="preview-name" class="preview-name">image.jpg</div>
+              <div id="preview-meta" class="preview-meta">0 KB • JPEG</div>
+            </div>
+            <button type="button" id="btn-remove-file" class="btn btn-danger btn-sm">Remove</button>
+          </div>
+        </div>
+
+        <!-- Engine Options & Controls -->
+        <div style="margin-top: 2rem;">
+          <div style="font-weight: 600; font-size: 0.95rem; margin-bottom: 0.85rem; color: var(--text-secondary);">
+            Detection Engine Configuration
+          </div>
+
+          <!-- Secondary ResNet-18 Toggle -->
+          <div class="toggle-wrapper">
+            <div class="toggle-info">
+              <span class="toggle-title">Run Secondary Detector (ResNet-18)</span>
+              <span class="toggle-desc">Execute an independent comparison model for cross-architecture agreement check.</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="toggle-resnet" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <!-- Grad-CAM Toggle -->
+          <div class="toggle-wrapper">
+            <div class="toggle-info">
+              <span class="toggle-title">Generate Grad-CAM Visual Heatmap</span>
+              <span class="toggle-desc">Compute spatial convolutional gradient attribution overlay for explainability.</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="toggle-gradcam" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Progressive Analysis Stepper (Visible during scan) -->
+        <div id="progress-section" style="display: none; margin-top: 2rem;">
+          <div class="progress-stepper">
+            <div class="step-item" id="step-1">
+              <div class="step-node">1</div>
+              <div class="step-label">Upload & Hash</div>
+            </div>
+            <div class="step-item" id="step-2">
+              <div class="step-node">2</div>
+              <div class="step-label">Neural Inference</div>
+            </div>
+            <div class="step-item" id="step-3">
+              <div class="step-node">3</div>
+              <div class="step-label">Forensics</div>
+            </div>
+            <div class="step-item" id="step-4">
+              <div class="step-node">4</div>
+              <div class="step-label">Grad-CAM & PDF</div>
+            </div>
+          </div>
+          <div id="progress-message" style="text-align: center; font-size: 0.9rem; color: var(--accent-cyan); font-weight: 500;">
+            Initializing analysis pipeline...
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <div style="margin-top: 2rem;">
+          <button type="button" id="btn-start-analysis" class="btn btn-primary btn-block btn-lg" disabled>
+            Execute Forensic Scan
+          </button>
+        </div>
+
+        <!-- Transparency Note -->
+        <div style="margin-top: 1.5rem; text-align: center; font-size: 0.8rem; color: var(--text-muted);">
+          Raw upload bytes are hashed with SHA-256 prior to decoding for cryptographic integrity verification.
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer-main">
+    <div class="container footer-bottom">
+      <div>DeepShield AI — Digital Image Forensic Scanner</div>
+      <div>XceptionNet Primary • ResNet-18 Comparison • Grad-CAM</div>
+    </div>
+  </footer>
+
+  <script type="module" src="/js/theme.js"></script>
+  <script type="module" src="/js/upload.js"></script>
+</body>
+</html>

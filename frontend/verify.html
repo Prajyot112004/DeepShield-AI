@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verify File Integrity — DeepShield AI</title>
+  <meta name="description" content="Verify the cryptographic SHA-256 digest of an original image against an existing forensic report record.">
+  <link rel="stylesheet" href="/css/variables.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/animations.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+</head>
+<body>
+  <!-- Header Navigation -->
+  <header class="header-nav">
+    <div class="container header-container">
+      <a href="/" class="logo-brand">
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg>
+        </div>
+        <span class="logo-text">DeepShield AI</span>
+      </a>
+      <nav>
+        <ul class="nav-links">
+          <li><a href="/" class="nav-link">Home</a></li>
+          <li><a href="/analyze.html" class="nav-link">Analyze</a></li>
+          <li><a href="/history.html" class="nav-link">History</a></li>
+          <li><a href="/verify.html" class="nav-link active">Verify Integrity</a></li>
+          <li><a href="/about.html" class="nav-link">Methodology</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" style="padding-top: 3rem; padding-bottom: 5rem;">
+    <div style="max-width: 800px; margin: 0 auto;">
+      <div style="text-align: center; margin-bottom: 2.5rem;">
+        <h1 style="font-size: 2.25rem; margin-bottom: 0.75rem;">Cryptographic File Verification</h1>
+        <p>Confirm whether a suspect image file is byte-for-byte identical to the original image registered in a DeepShield report.</p>
+      </div>
+
+      <!-- Verification Form Card -->
+      <div class="glass-card" style="margin-bottom: 2rem;">
+        <!-- Report ID Field -->
+        <div style="margin-bottom: 1.5rem;">
+          <label for="verify-report-id" style="display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 0.5rem;">
+            Report Identifier (UUID)
+          </label>
+          <input
+            type="text"
+            id="verify-report-id"
+            placeholder="e.g. 7f8c9b21-4d3e-4a6f-8a1c-9b8c7d6e5f4a"
+            style="width: 100%; padding: 0.75rem 1rem; background: rgba(15, 23, 42, 0.6); border: 1px solid var(--border-glass); border-radius: var(--radius-md); color: var(--text-main); font-family: var(--font-family-mono); font-size: 0.9rem;"
+          >
+          <span style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.35rem; display: block;">
+            The unique identifier found on the PDF report or results page.
+          </span>
+        </div>
+
+        <!-- File Upload Dropzone -->
+        <div style="margin-bottom: 1.5rem;">
+          <label style="display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 0.5rem;">
+            Original Image File to Verify
+          </label>
+          <input type="file" id="verify-file-input" style="display: none;" accept="image/jpeg,image/png,image/webp">
+          <div id="verify-dropzone" class="dropzone" style="padding: 2rem 1.5rem;">
+            <div class="dropzone-icon" style="width: 48px; height: 48px; margin-bottom: 0.75rem;">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <div style="font-weight: 600; font-size: 1rem;" id="verify-file-name">Click or Drag & Drop File Here</div>
+            <div style="font-size: 0.8rem; color: var(--text-muted);">Exact raw byte stream will be hashed</div>
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <button type="button" id="btn-verify-submit" class="btn btn-primary btn-block btn-lg" disabled>
+          Verify Integrity Against Ledger
+        </button>
+      </div>
+
+      <!-- Verification Result Display (Hidden initially) -->
+      <div id="verify-result-card" class="glass-card" style="display: none;">
+        <div id="result-banner" class="glass-panel" style="margin-bottom: 1.5rem;">
+          <div id="result-title">Result</div>
+          <p id="result-desc" style="font-size: 0.9rem; margin-top: 0.5rem;"></p>
+        </div>
+
+        <div class="grid-2" style="margin-bottom: 1.5rem;">
+          <div class="glass-panel">
+            <span style="font-size: 0.78rem; color: var(--text-muted); display: block; margin-bottom: 0.25rem;">Submitted File SHA-256</span>
+            <div id="res-submitted-hash" style="font-family: var(--font-family-mono); font-size: 0.78rem; word-break: break-all; color: var(--accent-cyan);">--</div>
+          </div>
+          <div class="glass-panel">
+            <span style="font-size: 0.78rem; color: var(--text-muted); display: block; margin-bottom: 0.25rem;">Stored Report SHA-256</span>
+            <div id="res-recorded-hash" style="font-family: var(--font-family-mono); font-size: 0.78rem; word-break: break-all; color: var(--accent-violet);">--</div>
+          </div>
+        </div>
+
+        <div style="background: rgba(15, 23, 42, 0.4); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-glass);">
+          <div style="font-weight: 600; font-size: 0.85rem; margin-bottom: 0.25rem; color: var(--text-secondary);">
+            Important Clarification: Integrity vs. Authenticity
+          </div>
+          <p style="font-size: 0.8rem; color: var(--text-muted); margin: 0;">
+            A cryptographic match proves with mathematical certainty that the uploaded file has not been altered by a single byte 
+            since the reference report was created. However, a matching hash does <strong>not</strong> prove that the photograph depicts a real event 
+            or that the subject is authentic.
+          </p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer-main">
+    <div class="container footer-bottom">
+      <div>DeepShield AI — Cryptographic Ledger Verification</div>
+      <div>Constant-Time Digest Comparison (`hmac.compare_digest`)</div>
+    </div>
+  </footer>
+
+  <script type="module" src="/js/theme.js"></script>
+  <script type="module" src="/js/verify.js"></script>
+</body>
+</html>

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Methodology & Forensic Limitations — DeepShield AI</title>
+  <meta name="description" content="Technical documentation on DeepShield AI architecture, XceptionNet & ResNet-18 models, Grad-CAM, and forensic limitations.">
+  <link rel="stylesheet" href="/css/variables.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/animations.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+</head>
+<body>
+  <!-- Header Navigation -->
+  <header class="header-nav">
+    <div class="container header-container">
+      <a href="/" class="logo-brand">
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg>
+        </div>
+        <span class="logo-text">DeepShield AI</span>
+      </a>
+      <nav>
+        <ul class="nav-links">
+          <li><a href="/" class="nav-link">Home</a></li>
+          <li><a href="/analyze.html" class="nav-link">Analyze</a></li>
+          <li><a href="/history.html" class="nav-link">History</a></li>
+          <li><a href="/verify.html" class="nav-link">Verify Integrity</a></li>
+          <li><a href="/about.html" class="nav-link active">Methodology</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" style="padding-top: 3rem; padding-bottom: 5rem;">
+    <div style="max-width: 860px; margin: 0 auto;">
+      <div style="margin-bottom: 3rem; text-align: center;">
+        <h1 style="font-size: 2.5rem; margin-bottom: 0.75rem;">Methodology & Forensic Standards</h1>
+        <p style="font-size: 1.1rem; max-width: 650px; margin: 0 auto;">
+          Principles of transparency, neural model behavior, explainable feature attribution, and scientific caveats.
+        </p>
+      </div>
+
+      <!-- Section 1: Architecture -->
+      <section class="glass-card" style="margin-bottom: 2rem;">
+        <h2 style="font-size: 1.5rem; margin-bottom: 1rem; color: var(--accent-cyan);">1. Dual Neural Detection Architecture</h2>
+        <p style="margin-bottom: 1rem;">
+          DeepShield AI integrates two distinct convolutional neural network architectures trained on facial manipulation benchmarks:
+        </p>
+        <ul style="padding-left: 1.5rem; margin-bottom: 1rem; color: var(--text-secondary); line-height: 1.8;">
+          <li>
+            <strong>XceptionNet (Primary Detector):</strong> Utilizes depthwise separable convolutions to isolate cross-channel correlations 
+            and spatial correlations independently. Evaluates fine facial boundary textures and micro-blending artifacts with calibrated thresholds.
+          </li>
+          <li>
+            <strong>ResNet-18 (Secondary Comparison Model):</strong> Evaluates residual skip connections to model facial identity consistency. 
+            Reported as an independent comparison model to highlight agreement or cross-architecture ambiguity.
+          </li>
+        </ul>
+        <div class="glass-panel" style="font-size: 0.85rem;">
+          <strong>Calibrated Threshold Policy:</strong> Predictions with estimated manipulation probabilities $\ge 55\%$ are flagged as Fake, 
+          $\le 45\%$ as Real, and scores between $45\% - 55\%$ are labeled <em>Inconclusive</em> to prevent overconfident false accusations.
+        </div>
+      </section>
+
+      <!-- Section 2: Forensics -->
+      <section class="glass-card" style="margin-bottom: 2rem;">
+        <h2 style="font-size: 1.5rem; margin-bottom: 1rem; color: var(--accent-violet);">2. Independent Metadata & Artifact Heuristics</h2>
+        <p style="margin-bottom: 1rem;">
+          Unlike simplistic tools that conflate metadata absence with deception, DeepShield AI treats forensic indicators as contextual signals:
+        </p>
+        <div class="grid-2" style="margin-bottom: 1rem;">
+          <div class="glass-panel">
+            <h4 style="margin-bottom: 0.4rem;">EXIF & Camera Metadata</h4>
+            <p style="font-size: 0.82rem; margin: 0;">
+              Missing EXIF tags are treated as neutral/informational. Mainstream messaging apps and social media automatically strip EXIF data.
+            </p>
+          </div>
+          <div class="glass-panel">
+            <h4 style="margin-bottom: 0.4rem;">DCT JPEG Quantization</h4>
+            <p style="font-size: 0.82rem; margin: 0;">
+              Frequency coefficients and quantization table counts are checked to observe compression history and potential double-compression.
+            </p>
+          </div>
+        </div>
+        <p style="font-size: 0.85rem; color: var(--text-muted);">
+          * Synthetic Generator Disclaimer: There is no universally reliable metadata fingerprint that proves StyleGAN2 or modern Diffusion origin. 
+          Canonical square dimensions (1024x1024) are recorded as observations, never as proof.
+        </p>
+      </section>
+
+      <!-- Section 3: Explainability -->
+      <section class="glass-card" style="margin-bottom: 2rem;">
+        <h2 style="font-size: 1.5rem; margin-bottom: 1rem; color: var(--accent-cyan);">3. Explainable AI: Grad-CAM</h2>
+        <p style="margin-bottom: 1rem;">
+          Grad-CAM (Gradient-weighted Class Activation Mapping) calculates gradients of the classification score with respect to 
+          the feature maps of the final convolutional layer (<code style="color: var(--accent-cyan);">conv4.pointwise</code> for XceptionNet).
+        </p>
+        <div class="glass-panel" style="border-left: 4px solid var(--color-inconclusive); font-size: 0.85rem;">
+          <strong>Interpretation Warning:</strong> Highlighted regions visualize what image features contributed to the neural network's activation. 
+          They do <em>not</em> represent localized visual proof of Photoshop brush strokes or pixel-level manipulation.
+        </div>
+      </section>
+
+      <!-- Section 4: Cryptographic Ledger -->
+      <section class="glass-card" style="margin-bottom: 2rem;">
+        <h2 style="font-size: 1.5rem; margin-bottom: 1rem; color: var(--color-real);">4. Pre-Decode SHA-256 Byte Ledger</h2>
+        <p style="margin-bottom: 1rem;">
+          Every uploaded image is hashed prior to memory decoding, EXIF rotation, or resizing:
+        </p>
+        <ul style="padding-left: 1.5rem; margin-bottom: 1rem; color: var(--text-secondary); line-height: 1.8;">
+          <li>A single bit difference produces an entirely disparate 64-character hex digest.</li>
+          <li>Constant-time comparison (<code style="color: var(--accent-cyan);">hmac.compare_digest</code>) protects the verification API from timing attacks.</li>
+          <li>Each report ID is permanently tied to the exact byte stream analyzed.</li>
+        </ul>
+      </section>
+
+      <!-- Section 5: Limitations -->
+      <section class="glass-card" style="background: rgba(15, 23, 42, 0.7); border: 1px solid var(--color-fake-border);">
+        <h2 style="font-size: 1.5rem; margin-bottom: 1rem; color: #f87171;">5. Critical Scope & Legal Limitations</h2>
+        <p style="font-size: 0.9rem; line-height: 1.7; color: var(--text-secondary); margin-bottom: 0.75rem;">
+          1. <strong>Probabilistic Output:</strong> Deep learning model predictions are statistical estimations based on patterns learned 
+          from specific training datasets. Detectors can experience performance degradation under heavy social media recompression, 
+          extreme lighting shifts, or generators not present in the training distribution.<br>
+          2. <strong>Not a Certified Affidavit:</strong> The downloadable PDF report is generated for investigative research and screening. 
+          It does not replace certified forensic chain-of-custody analysis in legal proceedings.<br>
+          3. <strong>Human Review:</strong> Automated deepfake detection should always be complemented by human forensic review.
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer-main">
+    <div class="container footer-bottom">
+      <div>DeepShield AI — Forensic Research Methodology</div>
+      <div>Designed for Transparency and Explainability</div>
+    </div>
+  </footer>
+
+  <script type="module" src="/js/theme.js"></script>
+</body>
+</html>

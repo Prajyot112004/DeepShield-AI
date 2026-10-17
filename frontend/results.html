@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Analysis Results — DeepShield AI</title>
+  <meta name="description" content="Detailed forensic inspection results, neural deepfake probabilities, Grad-CAM attribution, and SHA-256 certificate.">
+  <link rel="stylesheet" href="/css/variables.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/animations.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+</head>
+<body>
+  <!-- Header Navigation -->
+  <header class="header-nav">
+    <div class="container header-container">
+      <a href="/" class="logo-brand">
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg>
+        </div>
+        <span class="logo-text">DeepShield AI</span>
+      </a>
+      <nav>
+        <ul class="nav-links">
+          <li><a href="/" class="nav-link">Home</a></li>
+          <li><a href="/analyze.html" class="nav-link">Analyze</a></li>
+          <li><a href="/history.html" class="nav-link">History</a></li>
+          <li><a href="/verify.html" class="nav-link">Verify Integrity</a></li>
+          <li><a href="/about.html" class="nav-link">Methodology</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" style="padding-top: 3rem; padding-bottom: 5rem;">
+    <!-- Loading State -->
+    <div id="results-loading" style="text-align: center; padding: 5rem 0;">
+      <span class="spinner" style="width: 40px; height: 40px;"></span>
+      <h2 style="margin-top: 1.5rem; font-size: 1.5rem;">Loading Forensic Records...</h2>
+      <p>Retrieving neural predictions, Grad-CAM overlays, and cryptographic ledger data.</p>
+    </div>
+
+    <!-- Error State -->
+    <div id="results-error" class="glass-card" style="display: none; text-align: center; max-width: 600px; margin: 3rem auto;">
+      <div style="font-size: 2.5rem; color: var(--color-fake); margin-bottom: 1rem;">⚠</div>
+      <h2 style="margin-bottom: 0.5rem;">Unable to Retrieve Analysis</h2>
+      <p id="error-message" style="margin-bottom: 1.5rem;">The specified analysis ID was not found or failed to load.</p>
+      <a href="/analyze.html" class="btn btn-primary">Start a New Scan</a>
+    </div>
+
+    <!-- Main Results Content -->
+    <div id="results-content" style="display: none;">
+      <!-- Top Action Bar -->
+      <div class="flex-between" style="margin-bottom: 1.5rem;">
+        <div>
+          <span style="font-size: 0.85rem; color: var(--text-muted);">Analysis Report</span>
+          <div style="font-family: var(--font-family-mono); font-size: 1rem; color: var(--accent-cyan);" id="report-id-text">
+            UUID
+          </div>
+        </div>
+        <div style="display: flex; gap: 0.75rem;">
+          <button type="button" id="btn-copy-id" class="btn btn-secondary btn-sm">Copy Report ID</button>
+          <a id="btn-download-pdf" href="#" class="btn btn-primary btn-sm" target="_blank">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download PDF Forensic Report
+          </a>
+        </div>
+      </div>
+
+      <!-- Verdict Banner -->
+      <div id="verdict-banner" class="glass-card" style="margin-bottom: 2rem;">
+        <div class="flex-between">
+          <div>
+            <div id="verdict-badge" class="badge" style="margin-bottom: 0.5rem;">Analyzing</div>
+            <h1 id="verdict-title" style="font-size: 2rem; margin-bottom: 0.5rem;">Processing Decision...</h1>
+            <p id="verdict-subtitle" style="font-size: 0.95rem; margin: 0;">Evaluation summary</p>
+          </div>
+          <div style="text-align: right;">
+            <div style="font-size: 0.8rem; color: var(--text-muted);">Timestamp (UTC)</div>
+            <div id="report-date-text" style="font-size: 0.9rem; font-weight: 500;">--</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Neural Inference Engine Grid -->
+      <div class="grid-2" style="margin-bottom: 2rem;">
+        <!-- Primary Detector: XceptionNet -->
+        <div class="glass-card">
+          <div class="flex-between" style="margin-bottom: 1rem;">
+            <div>
+              <span class="badge badge-info">Primary Detector</span>
+              <h3 style="margin-top: 0.4rem;" id="primary-model-name">XceptionNet</h3>
+            </div>
+            <div style="text-align: right;">
+              <span style="font-size: 0.8rem; color: var(--text-muted);">Prediction</span>
+              <div id="primary-pred-val" style="font-size: 1.25rem; font-weight: 700; color: var(--text-main);">--</div>
+            </div>
+          </div>
+
+          <!-- Gauge -->
+          <div class="gauge-container">
+            <div class="gauge-header">
+              <span>Estimated Fake Probability</span>
+              <span id="primary-fake-pct" style="color: var(--color-fake);">0.0%</span>
+            </div>
+            <div class="gauge-bar">
+              <div id="primary-gauge-fill" class="gauge-fill" style="width: 0%;"></div>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-muted); margin-top: 0.4rem;">
+              <span>0% (Authentic)</span>
+              <span>Calibrated Decision Threshold: 50% (Zone: 45%-55%)</span>
+              <span>100% (Manipulated)</span>
+            </div>
+          </div>
+
+          <div style="font-size: 0.82rem; color: var(--text-secondary); background: rgba(15, 23, 42, 0.4); padding: 0.75rem; border-radius: var(--radius-sm); border: 1px solid var(--border-glass);">
+            Trained on benchmark face datasets with 1-logit binary BCE output. Converts logits via sigmoid.
+          </div>
+        </div>
+
+        <!-- Secondary Detector: ResNet-18 -->
+        <div id="secondary-card" class="glass-card">
+          <div class="flex-between" style="margin-bottom: 1rem;">
+            <div>
+              <span class="badge badge-secondary">Secondary Comparison</span>
+              <h3 style="margin-top: 0.4rem;" id="secondary-model-name">ResNet-18</h3>
+            </div>
+            <div style="text-align: right;">
+              <span style="font-size: 0.8rem; color: var(--text-muted);">Agreement Status</span>
+              <div>
+                <span id="agreement-badge" class="badge">Comparing...</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Secondary Gauge -->
+          <div class="gauge-container">
+            <div class="gauge-header">
+              <span>Estimated Fake Probability</span>
+              <span id="secondary-fake-pct" style="color: var(--accent-violet);">0.0%</span>
+            </div>
+            <div class="gauge-bar">
+              <div id="secondary-gauge-fill" class="gauge-fill" style="width: 0%;"></div>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-muted); margin-top: 0.4rem;">
+              <span>0% Real</span>
+              <span id="secondary-pred-val" style="font-weight: 600;">--</span>
+              <span>100% Fake</span>
+            </div>
+          </div>
+
+          <div style="font-size: 0.82rem; color: var(--text-secondary); background: rgba(15, 23, 42, 0.4); padding: 0.75rem; border-radius: var(--radius-sm); border: 1px solid var(--border-glass);">
+            Reported independently for cross-architecture comparison. Secondary disagreement highlights boundary ambiguity.
+          </div>
+        </div>
+      </div>
+
+      <!-- Explainable AI (Grad-CAM) Visualizer -->
+      <div id="gradcam-wrapper" class="glass-card" style="margin-bottom: 2rem;">
+        <div class="flex-between" style="margin-bottom: 1rem;">
+          <div>
+            <h3>Explainable AI: Grad-CAM Feature Attribution</h3>
+            <p style="font-size: 0.85rem; margin-top: 0.25rem;">
+              Spatial gradients from the primary detector's final convolutional layer (<code style="color: var(--accent-cyan);">conv4.pointwise</code>).
+            </p>
+          </div>
+          <span class="badge badge-info">Visual Explanation</span>
+        </div>
+
+        <div style="background: rgba(7, 11, 22, 0.8); border: 1px solid var(--border-glass); border-radius: var(--radius-md); padding: 0.75rem; text-align: center;">
+          <img id="gradcam-img" src="" alt="Grad-CAM Visualization" style="max-width: 100%; height: auto; border-radius: var(--radius-sm);">
+        </div>
+
+        <div style="margin-top: 0.85rem; font-size: 0.8rem; color: var(--text-muted); font-style: italic;">
+          * Interpretation caveat: Warm (red/yellow) regions indicate areas that influenced the model's numerical activation, 
+          not localized proof of tampering.
+        </div>
+      </div>
+
+      <!-- Forensic Metadata Heuristics & Signals -->
+      <div class="glass-card" style="margin-bottom: 2rem;">
+        <div class="flex-between" style="margin-bottom: 1.25rem;">
+          <div>
+            <h3>Metadata & Artifact Observations</h3>
+            <p style="font-size: 0.85rem; margin-top: 0.25rem;">
+              Independent heuristic analysis of container, EXIF tags, DCT JPEG compression, and frequency variance.
+            </p>
+          </div>
+          <span class="badge badge-info">Forensic Heuristics</span>
+        </div>
+
+        <div id="findings-list">
+          <!-- Dynamically populated finding cards -->
+        </div>
+      </div>
+
+      <!-- Cryptographic Ledger Certificate Card -->
+      <div class="glass-card">
+        <div class="flex-between" style="margin-bottom: 1rem;">
+          <div>
+            <h3>Cryptographic Integrity Ledger</h3>
+            <p style="font-size: 0.85rem; margin-top: 0.25rem;">
+              SHA-256 computed over the exact original uploaded bytes before decoding or cropping.
+            </p>
+          </div>
+          <span class="badge badge-real">Tamper Verification</span>
+        </div>
+
+        <div class="glass-panel" style="margin-bottom: 1rem;">
+          <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.25rem;">File Details</div>
+          <div style="font-weight: 600;" id="file-name-text">filename.jpg</div>
+          <div style="font-size: 0.82rem; color: var(--text-secondary);" id="file-meta-text">0 KB</div>
+        </div>
+
+        <div class="glass-panel" style="margin-bottom: 1.25rem;">
+          <div class="flex-between" style="margin-bottom: 0.5rem;">
+            <span style="font-size: 0.8rem; color: var(--text-muted);">Pre-Decode SHA-256 Digest</span>
+            <button type="button" id="btn-copy-hash" class="btn btn-secondary btn-sm">Copy Digest</button>
+          </div>
+          <div id="file-hash-text" style="font-family: var(--font-family-mono); font-size: 0.85rem; word-break: break-all; color: var(--accent-cyan);">
+            ----------------------------------------------------------------
+          </div>
+        </div>
+
+        <div class="flex-between">
+          <div style="font-size: 0.82rem; color: var(--text-muted);">
+            Anyone with the original image file can re-verify it against this record to prove byte identity.
+          </div>
+          <a id="link-verify-shortcut" href="/verify.html" class="btn btn-secondary btn-sm">
+            Verify in Integrity Ledger →
+          </a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer-main">
+    <div class="container footer-bottom">
+      <div>DeepShield AI — Digital Image Forensic Report</div>
+      <div>XceptionNet Primary • ResNet-18 Comparison • ReportLab Certificate</div>
+    </div>
+  </footer>
+
+  <script type="module" src="/js/theme.js"></script>
+  <script type="module" src="/js/results.js"></script>
+</body>
+</html>

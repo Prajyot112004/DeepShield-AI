@@ -1,0 +1,51 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+ENV/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environment
+.env
+.venv*
+
+# Database & SQLite
+*.db
+*.sqlite3
+deepshield.db
+
+# Storage / Uploads / Reports / Gradcam
+storage/uploads/*
+storage/gradcam/*
+storage/reports/*
+!storage/uploads/.gitkeep
+!storage/gradcam/.gitkeep
+!storage/reports/.gitkeep
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Checkpoints (large binary weights)
+# backend/models/checkpoints/*.pth
